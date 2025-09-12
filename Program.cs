@@ -1,0 +1,73 @@
+using AgendaApi.Repositories;
+using AgendaApi.Service;
+using AgendaApi.Settings;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// bind settings
+builder.Services.Configure<MongoDbSettings>(
+    builder.Configuration.GetSection("MongoDbSettings"));
+
+var mongoSettings = builder.Configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>()!;
+
+// registrar repositório e service
+builder.Services.AddSingleton(mongoSettings);
+builder.Services.AddSingleton<IAgendaRepository, AgendaRepository>();
+builder.Services.AddSingleton<AgendaService>();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(c =>
+{
+    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    c.IncludeXmlComments(xmlPath);
+});
+
+
+// Defina a pol�tica
+#if DEBUG
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy
+            .WithOrigins("*") // ou "*" para testes
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
+#endif
+
+var app = builder.Build();
+
+
+// Use a pol�tica de CORS
+#if DEBUG
+app.UseCors("CorsPolicy");
+#endif
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.MapControllers();
+
+app.Run();
+

@@ -1,0 +1,35 @@
+## Build Folders
+bin/
+obj/
+publish/
+
+## User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vs/
+
+## Rider
+.idea/
+
+## Visual Studio Code
+.vscode/
+
+## NuGet Packages
+*.nupkg
+packages/
+*.snupkg
+
+## ASP.NET Core
+wwwroot/
+
+## Logs
+*.log
+
+## OS generated files
+.DS_Store
+Thumbs.db
+
+## Environment
+.env

@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaApi", "AgendaApi.csproj", "{D42DDB58-EDBA-2121-8F3E-93079A34D0A3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D42DDB58-EDBA-2121-8F3E-93079A34D0A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D42DDB58-EDBA-2121-8F3E-93079A34D0A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D42DDB58-EDBA-2121-8F3E-93079A34D0A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D42DDB58-EDBA-2121-8F3E-93079A34D0A3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {94FBE487-2A68-4E4F-B148-E6C55F0C037D}
+	EndGlobalSection
+EndGlobal
