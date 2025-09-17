@@ -67,6 +67,30 @@ namespace AgendaApi.Controllers
             var items = await _service.GetEventsByUserIdAsync(userId);
             if (items == null || items.Count == 0) return NotFound();
             return Ok(items);
+        }
+
+        /// <summary>
+        /// Retrieves events by a specific extra attribute key and value.
+        /// </summary>
+        /// <param name="key">The key of the extra attribute.</param>
+        /// <param name="value">The value of the extra attribute.</param>
+        /// <returns>A list of events matching the specified extra attribute.</returns>
+        [HttpGet("extra-attribute/{key}/{value}")]
+        public async Task<IActionResult> GetByExtraAttribute(string key, string value)
+        {
+            try
+            {
+                var items = await _service.GetEventsByExtraAttributeAsync(key, value);
+                if (items == null || items.Count == 0) 
+                {
+                    return NotFound(new { message = $"Nenhum evento encontrado com {key}={value}" });
+                }
+                return Ok(items);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }        
 
         /// <summary>
