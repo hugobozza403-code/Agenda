@@ -70,6 +70,12 @@ namespace AgendaApi.Models
         /// </summary>
         [BsonElement("extra_attributes")]
         public Dictionary<string, string> ExtraAttributes { get; set; } = new();
+
+        /// <summary>
+        /// Gets or sets the color of the event.
+        /// </summary>
+        [BsonElement("event_color")]
+        public string Color { get; set; } = null!;        
     }
 
 }
