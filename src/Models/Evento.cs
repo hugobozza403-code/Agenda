@@ -1,6 +1,6 @@
 namespace AGENDA.Models
 {
-    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
 
@@ -21,18 +21,20 @@ namespace AGENDA.Models
         /// Gets or sets the title of the event.
         /// </summary>
         [BsonElement("event_title")]
+        [Required]
         public string Title { get; set; } = null!;
 
         /// <summary>
         /// Gets or sets the description of the event.
         /// </summary>
-        [BsonElement("event_description")]
+        [BsonElement("event_description")]        
         public string Description { get; set; } = null!;
 
         /// <summary>
         /// Gets or sets the start date/time of the event.
         /// </summary>
         [BsonElement("event_start_date")]
+        [Required]
         public DateTime StartDate { get; set; }
 
         /// <summary>
@@ -45,6 +47,7 @@ namespace AGENDA.Models
         /// Gets or sets the duration of the event in minutes.
         /// </summary>
         [BsonElement("event_duration")]
+        [Required]
         public long Duration { get; set; }
 
         /// <summary>
@@ -57,12 +60,14 @@ namespace AGENDA.Models
         /// Gets or sets the identifier of the project associated with the event.
         /// </summary>
         [BsonElement("project_id")]
+        [Required]
         public long ProjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the identifier of the user associated with the event.
         /// </summary>
         [BsonElement("user_id")]
+        [Required]
         public long UserId { get; set; }
 
         /// <summary>
@@ -75,7 +80,13 @@ namespace AGENDA.Models
         /// Gets or sets the color of the event.
         /// </summary>
         [BsonElement("event_color")]
-        public string Color { get; set; } = null!;        
+        public string Color { get; set; } = null!;    
+
+        /// <summary>
+        /// Gets or sets the creation date/time.
+        /// </summary>
+        [BsonElement("created_at")]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
 }

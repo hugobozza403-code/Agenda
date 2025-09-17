@@ -7,17 +7,20 @@ namespace AGENDA.Services
 
     public class AgendaService
     {
+        private readonly IAgendaRepository _agendaRepository;
+        private readonly IHolidayRepository _holidayRepository;
+        private readonly IBlockedPeriodRepository _blockedDaysRepository;
 
-        private readonly IAgendaRepository _repository;
-
-        public AgendaService(IAgendaRepository repository)
+        public AgendaService(IAgendaRepository repository, IHolidayRepository holidayRepository, IBlockedPeriodRepository blockedDaysRepository)
         {
-            _repository = repository;
+            _agendaRepository = repository;
+            _holidayRepository = holidayRepository;
+            _blockedDaysRepository = blockedDaysRepository;
         }
 
         public async Task<List<Evento>> GetAllEventsAsync()
         {
-            return await _repository.GetAllAsync();
+            return await _agendaRepository.GetAllAsync();
         }
 
         public async Task<Evento?> GetEventByIdAsync(string id)
@@ -26,7 +29,7 @@ namespace AGENDA.Services
             {
                 throw new ArgumentException("O ID do evento não pode ser nulo ou vazio.", nameof(id));
             }
-            return await _repository.GetByIdAsync(id);
+            return await _agendaRepository.GetByIdAsync(id);
         }
 
         public async Task<Evento?> CreateEventAsync(Evento item)
@@ -38,13 +41,39 @@ namespace AGENDA.Services
             
             await this.validateEvent(item);
 
-            return await _repository.CreateAsync(item);
+            return await _agendaRepository.CreateAsync(item);
         }
 
         private async Task validateEvent(Evento item)
         {
+            
+            var startDate = DateOnly.FromDateTime(item.StartDate);
+
+            // Verificar se é feriado
+            if (await _holidayRepository.IsHolidayAsync(startDate))
+            {
+                // recuperar o feriado para informar o nome
+                var holidays = await _holidayRepository.GetByDateAsync(startDate);
+                // montar o nome de todos os feriados encontrados
+                var holidayNames = holidays != null && holidays.Any() ? string.Join(", ", holidays.Select(h => h.Name)) : "Desconhecido";
+                throw new InvalidOperationException($"A data do evento não pode ser em um feriado. Data: {startDate:dd/MM/yyyy}. Feriado(s): {holidayNames}");
+            }
+
+            if (IsEventDateOutOfRange(item))
+            {
+                throw new InvalidOperationException($"A data do evento deve estar dentro do intervalo " +
+                    $"de 30 dias a partir de hoje. Data: {item.StartDate:dd/MM/yyyy}.");
+            }
+
+            // verificar se existe um BlockedDays para o mesmo usuário, data
+            if (await _blockedDaysRepository.IsBlockedDayAsync(item))
+            {
+                throw new InvalidOperationException($"A data do evento não pode ser em um dia bloqueado. Data: {item.StartDate:dd/MM/yyyy}.");
+            }
+
+            // Verifica se já existe um evento para o mesmo usuário, projeto e data/hora
             var existingEvents = await this.GetEventsSameHourTime(item);
-            Console.WriteLine("existingEvents: " + existingEvents.Count);
+
             if (existingEvents != null && existingEvents.Any())
             {
                 var existingEvent = existingEvents.First();
@@ -55,9 +84,9 @@ namespace AGENDA.Services
                 );
             }
 
+            // Verifica se há eventos que se sobrepõem ao novo evento
             var listEvents = await this.GetEventsOverEvent(item);
             
-            Console.WriteLine("GetEventsOverEvent: " + listEvents.Count);
             if (listEvents != null && listEvents.Any())
             {
                 var existingEvent = listEvents.First();
@@ -69,6 +98,19 @@ namespace AGENDA.Services
                 );
             }
         }
+
+
+        /// <summary>
+        /// Verifica se a data esteja fora do intervalo de 30 dias em relação à 
+        /// data atual (tanto para o passado quanto para o futuro).
+        /// </summary>
+        private bool IsEventDateOutOfRange(Evento novoEvento)
+        {
+            DateTime startDate = novoEvento.StartDate;
+            var dataLimiteInferior = DateTime.UtcNow.AddDays(-30);
+            var dataLimiteSuperior = DateTime.UtcNow.AddDays(30);
+            return startDate < dataLimiteInferior || startDate > dataLimiteSuperior;
+        }        
 
         public async Task<List<Evento>> GetEventsOverEvent(Evento novoEvento)
         {
@@ -92,7 +134,8 @@ namespace AGENDA.Services
                 // Verifica se há sobreposição de horários
                 // 9h < 11h && 10h > 11h
                 // Adiciona o existingEvent se houver conflito de horário com o novo evento
-                if (novoEvento.StartDate < existingEvent.EndDate && novoEvento.EndDate > existingEvent.StartDate)
+                if (novoEvento.StartDate < existingEvent.EndDate
+                    && novoEvento.EndDate > existingEvent.StartDate)
                 {
                     listReturn.Add(existingEvent);
                 }
@@ -130,7 +173,7 @@ namespace AGENDA.Services
 
             await this.validateEvent(item);
 
-            return await _repository.UpdateAsync(id, item);
+            return await _agendaRepository.UpdateAsync(id, item);
         }
 
         public async Task DeleteEventAsync(string id)
@@ -139,7 +182,7 @@ namespace AGENDA.Services
             {
                 throw new ArgumentException("O ID do evento não pode ser nulo ou vazio.", nameof(id));
             }
-            await _repository.DeleteAsync(id);
+            await _agendaRepository.DeleteAsync(id);
         }
 
         public async Task<List<Evento>> GetEventsByUserIdAsync(long userId)
@@ -149,7 +192,7 @@ namespace AGENDA.Services
                 throw new ArgumentException("O ID do usuário deve ser um valor positivo.", nameof(userId));
             }
 
-            return await _repository.GetByUserIdAsync(userId);
+            return await _agendaRepository.GetByUserIdAsync(userId);
         }
 
         public async Task<List<Evento>> GetEventsByProjectIdAsync(long projectId)
@@ -159,7 +202,7 @@ namespace AGENDA.Services
                 throw new ArgumentException("O ID do projeto deve ser um valor positivo.", nameof(projectId));
             }
 
-            return await _repository.GetByProjectIdAsync(projectId);
+            return await _agendaRepository.GetByProjectIdAsync(projectId);
         }
         
         public async Task<List<Evento>> GetEventsByUserIdAndProjectIdAsync(long userId, long projectId)
@@ -174,7 +217,7 @@ namespace AGENDA.Services
                 throw new ArgumentException("O ID do projeto deve ser um valor positivo.", nameof(projectId));
             }
 
-            return await _repository.GetByUserIdAndProjectIdAsync(userId, projectId);
+            return await _agendaRepository.GetByUserIdAndProjectIdAsync(userId, projectId);
         }
 
     }

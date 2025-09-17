@@ -1,43 +1,43 @@
 using AGENDA.Models;
 using Microsoft.AspNetCore.Mvc;
-
+using AGENDA.Services;
 namespace AGENDA.Controllers
 {    
     /// <summary>
-    /// Controller responsável por operações de administradores de projetos.
+    /// Controller responsible for administrator operations.
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/administrator")]
     public class AdministratorController : ControllerBase
     {
-        private readonly Services.AdministratorService _service;
+        private readonly AdministratorService _service;
 
         /// <summary>
-        /// Inicializa uma nova instância do <see cref="AdministratorController"/>.
+        /// Initializes a new instance of <see cref="AdministratorController"/>.
         /// </summary>
-        /// <param name="service">Serviço de administradores.</param>    
-        public AdministratorController(Services.AdministratorService service)
+        /// <param name="service">Administrator service.</param>    
+        public AdministratorController(AdministratorService service)
         {
             _service = service;
         }
 
         /// <summary>
-        /// Cadastra um novo administrador para um projeto.
+        /// Registers a new administrator for a project.
         /// </summary>
-        /// <param name="administrator">Dados do administrador.</param>
-        /// <returns>Administrador criado.</returns>        
+        /// <param name="administrator">Administrator data.</param>
+        /// <returns>Created administrator.</returns>        
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Models.Administrator administrator)    
+        public async Task<IActionResult> Create([FromBody] Administrator administrator)    
         {
             var created = await _service.CreateAsync(administrator);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
         /// <summary>
-        /// Lista todos os administradores de um projeto.
+        /// Lists all administrators for a project.
         /// </summary>
-        /// <param name="projectId">ID do projeto.</param>
-        /// <returns>Lista de administradores do projeto.</returns>
+        /// <param name="projectId">Project ID.</param>
+        /// <returns>List of project administrators.</returns>
         [HttpGet("project/{projectId}")]
         public async Task<IActionResult> GetByProjectId(string projectId)
         {
@@ -47,10 +47,10 @@ namespace AGENDA.Controllers
         }
 
         /// <summary>
-        /// Busca um administrador pelo seu ID.
+        /// Gets an administrator by its ID.
         /// </summary>
-        /// <param name="id">ID do administrador.</param>
-        /// <returns>Administrador encontrado ou NotFound.</returns>
+        /// <param name="id">Administrator ID.</param>
+        /// <returns>Administrator found or NotFound.</returns>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)
         {

@@ -1,6 +1,6 @@
-using AgendaApi.Repositories;
-using AgendaApi.Service;
-using AgendaApi.Settings;
+using AGENDA.Repositories;
+using AGENDA.Services;
+using AGENDA.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
