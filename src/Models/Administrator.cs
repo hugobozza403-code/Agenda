@@ -1,4 +1,4 @@
-namespace AgendaApi.Models
+namespace AGENDA.Models
 {
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;

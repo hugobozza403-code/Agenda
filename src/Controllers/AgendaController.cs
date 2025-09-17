@@ -1,8 +1,8 @@
-namespace AgendaApi.Controllers
+namespace AGENDA.Controllers
 {
     using System.Diagnostics.CodeAnalysis;
-    using AgendaApi.Models;
-    using AgendaApi.Service;
+    using AGENDA.Models;
+    using AGENDA.Services;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>

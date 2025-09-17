@@ -1,4 +1,4 @@
-namespace AgendaApi.Models
+namespace AGENDA.Models
 {
     using System.Collections.Generic;
     using MongoDB.Bson;

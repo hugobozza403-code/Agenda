@@ -1,8 +1,8 @@
-namespace AgendaApi.Service
+namespace AGENDA.Services
 {
     using System.ComponentModel;
-    using AgendaApi.Models;
-    using AgendaApi.Repositories;
+    using AGENDA.Models;
+    using AGENDA.Repositories;
     using Microsoft.AspNetCore.Http.HttpResults;
 
     public class AgendaService

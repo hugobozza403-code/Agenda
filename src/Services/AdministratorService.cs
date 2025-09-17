@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AgendaApi.Models;
-using AgendaApi.Repositories;
+using AGENDA.Models;
+using AGENDA.Repositories;
 
-namespace AgendaApi.Services
+namespace AGENDA.Services
 {
     public class AdministratorService
     {

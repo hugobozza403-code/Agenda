@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AgendaApi.Models;
+using AGENDA.Models;
 
-namespace AgendaApi.Repositories
+namespace AGENDA.Repositories
 {
     public interface IAdministratorRepository
     {

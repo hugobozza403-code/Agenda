@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using AgendaApi.Models;
+using AGENDA.Models;
 using MongoDB.Driver;
-using AgendaApi.Settings;
+using AGENDA.Settings;
 
-namespace AgendaApi.Repositories
+namespace AGENDA.Repositories
 {
     public class AdministratorRepository : IAdministratorRepository
     {
