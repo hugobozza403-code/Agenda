@@ -57,6 +57,12 @@ namespace AgendaApi.Repositories
         {
             return await _collection.Find(a => a.UserId == userId && a.ProjectId == projectId).ToListAsync();
         }
+
+        public async Task<List<Evento>> GetByExtraAttributeAsync(string key, string value)
+        {
+            var filter = Builders<Evento>.Filter.Eq($"extra_attributes.{key}", value);
+            return await _collection.Find(filter).ToListAsync();
+        }
     }
 
 }

@@ -177,5 +177,20 @@ namespace AgendaApi.Service
             return await _repository.GetByUserIdAndProjectIdAsync(userId, projectId);
         }
 
+        public async Task<List<Evento>> GetEventsByExtraAttributeAsync(string key, string value)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                throw new ArgumentException("A chave do atributo extra não pode ser nula ou vazia.", nameof(key));
+            }
+
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("O valor do atributo extra não pode ser nulo ou vazio.", nameof(value));
+            }
+
+            return await _repository.GetByExtraAttributeAsync(key, value);
+        }
+
     }
 }

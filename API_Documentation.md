@@ -168,7 +168,56 @@ A documentação interativa está disponível em: `http://localhost:5195/swagger
 ]
 ```
 
-### 5. Criar Novo Evento
+### 5. Buscar Eventos por Atributo Extra
+
+**GET** `/api/agenda/extra-attribute/{key}/{value}`
+
+**Descrição**: Retorna todos os eventos que possuem um atributo extra específico com o valor informado.
+
+**Parâmetros**:
+- `key` (path): Chave do atributo extra (string)
+- `value` (path): Valor do atributo extra (string)
+
+**Exemplo de Uso**:
+- `/api/agenda/extra-attribute/Contact/999832173127` - Busca eventos com Contact = "999832173127"
+- `/api/agenda/extra-attribute/sala/A101` - Busca eventos com sala = "A101"
+
+**Resposta de Sucesso (200)**:
+```json
+[
+  {
+    "id": "507f1f77bcf86cd799439011",
+    "title": "Reunião de Projeto",
+    "description": "Discussão sobre o andamento do projeto",
+    "startDate": "2024-01-15T14:00:00Z",
+    "endDate": "2024-01-15T15:00:00Z",
+    "duration": 60,
+    "status": "Agendado",
+    "projectId": 1,
+    "userId": 123,
+    "extraAttributes": {
+      "Contact": "999832173127",
+      "sala": "A101"
+    }
+  }
+]
+```
+
+**Resposta de Erro (404)**:
+```json
+{
+  "message": "Nenhum evento encontrado com Contact=999832173127"
+}
+```
+
+**Resposta de Erro (400) - Parâmetros Inválidos**:
+```json
+{
+  "message": "A chave do atributo extra não pode ser nula ou vazia."
+}
+```
+
+### 6. Criar Novo Evento
 
 **POST** `/api/agenda`
 
@@ -227,7 +276,7 @@ Content-Type: application/json
 }
 ```
 
-### 6. Atualizar Evento
+### 7. Atualizar Evento
 
 **PUT** `/api/agenda/{id}`
 
@@ -278,7 +327,7 @@ Content-Type: application/json
 }
 ```
 
-### 7. Excluir Evento
+### 8. Excluir Evento
 
 **DELETE** `/api/agenda/{id}`
 

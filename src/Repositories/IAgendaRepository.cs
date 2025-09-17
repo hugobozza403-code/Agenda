@@ -14,6 +14,7 @@ namespace AgendaApi.Repositories
         Task<List<Evento>> GetByProjectIdAsync(long projectId);
         Task<List<Evento>> GetByUserIdAsync(long userId);
         Task<List<Evento>> GetByUserIdAndProjectIdAsync(long userId, long projectId);
+        Task<List<Evento>> GetByExtraAttributeAsync(string key, string value);
 
     }
 
