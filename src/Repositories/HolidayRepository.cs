@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
+
 using AGENDA.Models;
 using MongoDB.Driver;
 using AGENDA.Settings;
@@ -48,14 +47,20 @@ namespace AGENDA.Repositories
         }
 
         public async Task<bool> IsHolidayAsync(DateOnly date)
-        {
-            var filter = Builders<Holiday>.Filter.Eq(h => h.Date, date);
+        {            
+            var filter = Builders<Holiday>.Filter.And(
+                Builders<Holiday>.Filter.Eq(h => h.Month, date.Month),
+                Builders<Holiday>.Filter.Eq(h => h.Day, date.Day)
+            );
             return await _collection.Find(filter).AnyAsync();
         }
 
         public async Task<List<Holiday>> GetByDateAsync(DateOnly date)
         {
-            var filter = Builders<Holiday>.Filter.Eq(h => h.Date, date);
+            var filter = Builders<Holiday>.Filter.And(
+                Builders<Holiday>.Filter.Eq(h => h.Month, date.Month),
+                Builders<Holiday>.Filter.Eq(h => h.Day, date.Day)
+            );
             return await _collection.Find(filter).ToListAsync();
         }
     }

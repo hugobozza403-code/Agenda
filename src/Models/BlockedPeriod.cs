@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
@@ -14,40 +15,44 @@ namespace AGENDA.Models
         /// </summary>
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string Id { get; set; } = string.Empty;
+        public string? Id { get; set; } = string.Empty;
 
         /// <summary>
         /// User identifier.
         /// </summary>
-        [BsonElement("user_id")]
-        public long UserId { get; set; } = 0;
+        [BsonElement("user_id")]        
+        public long? UserId { get; set; } = 0;
 
         /// <summary>
         /// Identifier of the project associated with this.
         /// </summary>
         [BsonElement("project_id")]
-        public long ProjectId { get; set; }
+        public long? ProjectId { get; set; }
 
         /// <summary>
         /// Start date of the block.
         /// </summary>
-        public DateTime? StartDate { get; set; }
+        public DateOnly? StartDate { get; set; }
 
         /// <summary>
         /// End date of the block.
         /// </summary>
-        public DateTime? EndDate { get; set; }
+        public DateOnly? EndDate { get; set; }
 
         /// <summary>
-        /// Block time range within the day.
+        /// Start time range within the day.
         /// </summary>
         public TimeOnly? StartTime { get; set; }
+
+        /// <summary>
+        /// End time range within the day.
+        /// </summary>
         public TimeOnly? EndTime { get; set; }
 
         /// <summary>
         /// Block specific days of the week.
         /// </summary>
-        public List<DayOfWeek>? BlockedDays { get; set; }
+        public List<DayOfWeek>? BlockedDays { get; set; } = new();
 
         /// <summary>
         /// Reason for the block.
@@ -64,6 +69,8 @@ namespace AGENDA.Models
         /// Type of block.
         /// </summary>
         [Required]
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        [BsonRepresentation(BsonType.String)] 
         public BlockType Type { get; set; }
     }
     
@@ -72,8 +79,13 @@ namespace AGENDA.Models
     /// </summary>
     public enum BlockType
     {
+        [JsonPropertyName("timerange")]
         TimeRange,
+        
+        [JsonPropertyName("daterange")]
         DateRange,
+        
+        [JsonPropertyName("weekdays")]
         WeekDays
     }
 }

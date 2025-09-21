@@ -45,48 +45,6 @@ namespace AGENDA.Repositories
             await _collection.DeleteOneAsync(filter);
         }
 
-        public async Task<bool> IsBlockedDayAsync(Evento newEvent)
-        {
-            var count = 0;
-            var lst = await GetByUserIdAsync(newEvent.UserId);
-            if (lst == null || lst.Count == 0)
-            {
-                return false;
-            }
-
-            // Verifica bloqueios por data
-            count = lst.Where(x => x.Type == BlockType.DateRange).
-                Count(x => x.StartDate <= newEvent.StartDate
-                    && x.EndDate >= newEvent.EndDate);
-
-            if (count > 0)
-            {
-                return true;
-            }
-
-            // Verifica bloqueios por dia da semana
-            count = lst.Where(x => x.Type == BlockType.WeekDays).
-                Count(x => x.BlockedDays != null
-                    && x.BlockedDays.Contains(newEvent.StartDate.DayOfWeek));
-
-            if (count > 0)
-            {
-                return true;
-            }
-
-            // Verifica bloqueios por horário
-            count = lst.Where(x => x.Type == BlockType.TimeRange).
-                Count(x => x.StartTime <= TimeOnly.FromDateTime(newEvent.StartDate)
-                    && x.EndTime >= TimeOnly.FromDateTime(newEvent.StartDate));
-
-            if (count > 0)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
         public async Task<List<BlockedPeriod>> GetByUserIdAsync(long userId)
         {
             var filter = Builders<BlockedPeriod>.Filter.Eq(h => h.UserId, userId);

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using AGENDA.Models;
 
-namespace YourApp.Models.DTOs
+namespace AGENDA.Models.DTOs
 {
     /// <summary>
     /// DTO for blocking a date range for a user/project.
@@ -27,13 +27,13 @@ namespace YourApp.Models.DTOs
         /// Start date of the block.
         /// </summary>
         [Required]
-        public DateTime StartDate { get; set; }
+        public DateOnly StartDate { get; set; }
 
         /// <summary>
         /// End date of the block.
         /// </summary>
         [Required]
-        public DateTime EndDate { get; set; }
+        public DateOnly EndDate { get; set; }
 
         /// <summary>
         /// Reason for the block.

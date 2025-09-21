@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using AGENDA.Models;
 using MongoDB.Driver;
 using AGENDA.Settings;
@@ -23,7 +21,7 @@ namespace AGENDA.Repositories
             return administrator;
         }
 
-        public async Task<List<Administrator>> GetByProjectIdAsync(string projectId)
+        public async Task<List<Administrator>> GetByProjectIdAsync(long projectId)
         {
             var filter = Builders<Administrator>.Filter.Eq(a => a.ProjectId, projectId);
             return await _collection.Find(filter).ToListAsync();
@@ -33,6 +31,19 @@ namespace AGENDA.Repositories
         {
             var filter = Builders<Administrator>.Filter.Eq(a => a.Id, id);
             return await _collection.Find(filter).FirstOrDefaultAsync();
+        }
+
+        public async Task<Administrator?> UpdateAsync(string id, Administrator administrator)
+        {
+            var filter = Builders<Administrator>.Filter.Eq(a => a.Id, id);
+            await _collection.ReplaceOneAsync(filter, administrator);
+            return await GetByIdAsync(id);
+        }
+
+        public async Task DeleteAsync(string id)
+        {
+            var filter = Builders<Administrator>.Filter.Eq(a => a.Id, id);
+            await _collection.DeleteOneAsync(filter);
         }
     }
 }

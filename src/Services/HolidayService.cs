@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using AGENDA.Models;
 using AGENDA.Repositories;
 
@@ -42,6 +40,11 @@ namespace AGENDA.Services
         public async Task<bool> IsHolidayAsync(DateOnly date)
         {
             return await _repository.IsHolidayAsync(date);
+        }
+
+        public async Task<List<Holiday>> GetByDateAsync(DateOnly date)
+        {
+            return await _repository.GetByDateAsync(date);
         }
     }
 }

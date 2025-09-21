@@ -38,7 +38,7 @@ namespace AGENDA.Models
         public DateTime StartDate { get; set; }
 
         /// <summary>
-        /// Gets or sets the end date/time of the event.
+        /// Gets the end date/time of the event (calculated) with StartDate and Duration.
         /// </summary>
         [BsonIgnore]
         public DateTime EndDate => StartDate.AddMinutes(Duration);
@@ -54,6 +54,7 @@ namespace AGENDA.Models
         /// Gets or sets the status of the event.
         /// </summary>
         [BsonElement("event_status")]
+        [Required, MinLength(1)]
         public string Status { get; set; } = null!;
 
         /// <summary>
@@ -74,13 +75,13 @@ namespace AGENDA.Models
         /// Gets or sets additional attributes for the event.
         /// </summary>
         [BsonElement("extra_attributes")]
-        public Dictionary<string, string> ExtraAttributes { get; set; } = new();
+        public Dictionary<string, string>? ExtraAttributes { get; set; } = new();
 
         /// <summary>
         /// Gets or sets the color of the event.
         /// </summary>
         [BsonElement("event_color")]
-        public string Color { get; set; } = null!;    
+        public string? Color { get; set; }
 
         /// <summary>
         /// Gets or sets the creation date/time.

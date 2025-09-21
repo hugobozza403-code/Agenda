@@ -38,7 +38,7 @@ namespace AGENDA.Controllers
         /// </summary>
         /// <param name="id">Holiday ID.</param>
         /// <returns>Holiday found or NotFound.</returns>
-        [HttpGet("{id}")]
+        [HttpGet("{id:length(24)}")]
         public async Task<IActionResult> GetById(string id)
         {
             var holiday = await _service.GetByIdAsync(id);
@@ -54,8 +54,19 @@ namespace AGENDA.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Holiday holiday)
         {
-            var created = await _service.CreateAsync(holiday);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            try
+            {
+                var created = await _service.CreateAsync(holiday);
+                return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -64,12 +75,31 @@ namespace AGENDA.Controllers
         /// <param name="id">Holiday ID.</param>
         /// <param name="holiday">Updated holiday data.</param>
         /// <returns>Updated holiday or NotFound.</returns>
-        [HttpPut("{id}")]
+        [HttpPut("{id:length(24)}")]
         public async Task<IActionResult> Update(string id, [FromBody] Holiday holiday)
         {
-            var updated = await _service.UpdateAsync(id, holiday);
-            if (updated == null) return NotFound();
-            return Ok(updated);
+            var existing = await _service.GetByIdAsync(id);
+            if (existing == null) return NotFound();
+
+            existing.Name = holiday.Name;
+            existing.Day = holiday.Day;
+            existing.Month = holiday.Month;
+
+            try
+            {
+                var updated = await _service.UpdateAsync(id, existing);
+                if (updated == null) return NotFound();
+                return Ok(updated);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
+
         }
 
         /// <summary>
@@ -77,7 +107,7 @@ namespace AGENDA.Controllers
         /// </summary>
         /// <param name="id">Holiday ID.</param>
         /// <returns>NoContent.</returns>
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:length(24)}")]
         public async Task<IActionResult> Delete(string id)
         {
             await _service.DeleteAsync(id);

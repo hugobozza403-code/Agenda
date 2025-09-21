@@ -1,8 +1,8 @@
 namespace AGENDA.Controllers
 {
-    using System.Diagnostics.CodeAnalysis;
     using AGENDA.Models;
     using AGENDA.Services;
+    using Microsoft.AspNetCore.Http.HttpResults;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>
@@ -110,19 +110,25 @@ namespace AGENDA.Controllers
             existing.ProjectId = dto.ProjectId;
             existing.UserId = dto.UserId;
             existing.ExtraAttributes = dto.ExtraAttributes;
+            existing.Duration = dto.Duration;
 
             try
             {
                 await _service.UpdateEventAsync(id, existing);
+                Console.WriteLine("Event updated successfully.");
             }
             catch (ArgumentException ex)
             {
+                Console.WriteLine($"Error updating event: {ex.Message}");
                 return BadRequest(new { message = ex.Message });
             }
             catch (InvalidOperationException ex)
             {
+                Console.WriteLine($"Error updating event: {ex.Message}");
                 return Conflict(new { message = ex.Message });
-            }            
+            }
+
+            Console.WriteLine("Returning updated event.");
             
             return Ok(dto);
         }

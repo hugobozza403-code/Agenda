@@ -22,8 +22,9 @@
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
   </PropertyGroup>
 
-  <ItemGroup>
+<!--   <ItemGroup>
     <Compile Remove="AgendaApi.Tests\**\*.cs" />
     <None Remove="AgendaApi.Tests\**\*" />
-  </ItemGroup>
+  </ItemGroup> -->
+  
 </Project>

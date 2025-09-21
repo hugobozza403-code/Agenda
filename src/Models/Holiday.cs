@@ -12,13 +12,22 @@ namespace AGENDA.Models
         /// <summary>
         /// Gets or sets the unique identifier for the holiday.
         /// </summary>
-        public string Id { get; set; } = string.Empty;
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        [BsonElement("_id")]
+        public string? Id { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the date of the holiday.
+        /// Gets or sets the day of the holiday.
         /// </summary>
-        [Required]
-        public DateOnly Date { get; set; }
+        [Required, Range(1, 31)]
+        public int Day { get; set; }
+
+        /// <summary>
+        /// Gets or sets the month of the holiday.
+        /// </summary>
+        [Required, Range(1, 12)]
+        public int Month { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the holiday.

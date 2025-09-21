@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using AGENDA.Models;
 
-namespace YourApp.Models.DTOs
+namespace AGENDA.Models.DTOs
 {
     public class TimeRangeBlockDto
     {

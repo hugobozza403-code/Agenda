@@ -1,8 +1,6 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using AGENDA.Models;
 using AGENDA.Repositories;
-using YourApp.Models.DTOs;
+using AGENDA.Models.DTOs;
 
 namespace AGENDA.Services
 {
@@ -17,21 +15,15 @@ namespace AGENDA.Services
         }
 
         public Task<BlockedPeriod> CreateAsync(TimeRangeBlockDto dto)
-        {
+        {            
             if (dto.StartTime >= dto.EndTime)
             {
+                Console.WriteLine("StartTime: " + dto.StartTime + " - EndTime: " + dto.EndTime);
                 throw new ArgumentException("StartTime deve ser menor que EndTime");
             }
 
-            var model = new BlockedPeriod
-            {
-                UserId = dto.UserId,
-                ProjectId = dto.ProjectId,
-                StartTime = dto.StartTime,
-                EndTime = dto.EndTime,                
-            };
-            return _repository.CreateAsync(model);
-            
+            return _repository.CreateAsync(dto.ToBlockedPeriod());
+
         }
         public Task<BlockedPeriod> CreateAsync(DateRangeBlockDto dto)
         {
@@ -40,24 +32,11 @@ namespace AGENDA.Services
                 throw new ArgumentException("StartDate deve ser menor que EndDate");
             }
 
-            var model = new BlockedPeriod
-            {
-                UserId = dto.UserId,
-                ProjectId = dto.ProjectId,
-                StartDate = dto.StartDate,
-                EndDate = dto.EndDate,                
-            };
-            return _repository.CreateAsync(model);
+            return _repository.CreateAsync(dto.ToBlockedPeriod());
         }
         public Task<BlockedPeriod> CreateAsync(DayOfWeekBlockDto dto)
         {
-            var model = new BlockedPeriod
-            {
-                UserId = dto.UserId,
-                ProjectId = dto.ProjectId,
-                BlockedDays = dto.BlockedDays
-            };
-            return _repository.CreateAsync(model);
+            return _repository.CreateAsync(dto.ToBlockedPeriod());
         }
 
         public async Task<BlockedPeriod?> GetByIdAsync(string id)
@@ -67,12 +46,18 @@ namespace AGENDA.Services
 
         public async Task<BlockedPeriod?> UpdateAsync(string id, BlockedPeriod blockedDay)
         {
+
             return await _repository.UpdateAsync(id, blockedDay);
         }
 
         public async Task DeleteAsync(string id)
         {
             await _repository.DeleteAsync(id);
+        }
+
+        public async Task<List<BlockedPeriod>> GetByUserIdAsync(long userId)
+        {
+            return await _repository.GetByUserIdAsync(userId);
         }
     }
 }

@@ -15,30 +15,33 @@ namespace AGENDA.Models
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonElement("_id")]
-        public string Id { get; set; } = string.Empty;
+        public string? Id { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the unique identifier of the user associated with the administrator.
         /// </summary>
         [BsonElement("user_id")]
-        public string UserId { get; set; } = string.Empty;
+        [Required]
+        public long UserId { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the project associated with the administrator.
         /// </summary>
         [BsonElement("project_id")]
-        public string ProjectId { get; set; } = string.Empty;
+        [Required]
+        public long ProjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the first name of the administrator.
         /// </summary>
-        [Required]
-        public string Nome { get; set; } = string.Empty;
+        [Required, MinLength(2)]
+        public string Name { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the last name of the administrator.
         /// </summary>
-        public string Sobrenome { get; set; } = string.Empty;
+        [Required, MinLength(2)]
+        public string LastName { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the email address of the administrator.
@@ -52,13 +55,13 @@ namespace AGENDA.Models
         /// </summary>
         [Required]
         [Phone]
-        public string Telefone { get; set; } = string.Empty;
+        public string Telephone { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the creation date/time.
         /// </summary>
         [BsonElement("created_at")]
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;       
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     }
 }

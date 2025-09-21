@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
+
 using AGENDA.Models;
 using AGENDA.Repositories;
 
@@ -19,7 +18,7 @@ namespace AGENDA.Services
             return await _repository.CreateAsync(administrator);
         }
 
-        public async Task<List<Administrator>> GetByProjectIdAsync(string projectId)
+        public async Task<List<Administrator>> GetByProjectIdAsync(long projectId)
         {
             return await _repository.GetByProjectIdAsync(projectId);
         }
@@ -28,5 +27,15 @@ namespace AGENDA.Services
         {
             return await _repository.GetByIdAsync(id);
         }
+
+        public async Task<Administrator?> UpdateAsync(string id, Administrator item)
+        {
+            return await _repository.UpdateAsync(id, item);
+        }
+
+        public async Task DeleteEventAsync(string id)
+        {
+            await _repository.DeleteAsync(id);
+        }        
     }
 }
