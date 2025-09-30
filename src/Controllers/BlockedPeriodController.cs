@@ -41,7 +41,7 @@ namespace AGENDA.Controllers
         /// </summary>
         /// <param name="dto">Blocked period data.</param>
         /// <returns>Created blocked period.</returns>
-        [HttpPost("day-of-week-block")]
+        [HttpPost("day-of-week")]
         public async Task<IActionResult> Create([FromBody] DayOfWeekBlockDto dto)
         {
             try
@@ -64,7 +64,7 @@ namespace AGENDA.Controllers
         /// </summary>
         /// <param name="dto">Blocked period data.</param>
         /// <returns>Created blocked period.</returns>
-        [HttpPost("date-block")]
+        [HttpPost("date-range")]
         public async Task<IActionResult> Create([FromBody] DateRangeBlockDto dto)
         {
             try
@@ -87,7 +87,7 @@ namespace AGENDA.Controllers
         /// </summary>
         /// <param name="dto">Blocked period data.</param>
         /// <returns>Created blocked period.</returns>
-        [HttpPost("time-range-block")]
+        [HttpPost("time-range")]
         public async Task<IActionResult> Create([FromBody] TimeRangeBlockDto dto)
         {
             try
@@ -137,33 +137,6 @@ namespace AGENDA.Controllers
             {
                 return Conflict(new { message = ex.Message });
             }
-        }
-
-        /// <summary>
-        /// Updates an existing blocked period.
-        /// </summary>
-        /// <param name="id">Blocked period ID.</param>
-        /// <param name="blockedPeriod">Updated blocked period data.</param>
-        /// <returns>Updated blocked period or NotFound.</returns>
-        [HttpPut("{id:length(24)}")]
-        public async Task<IActionResult> Update(string id, [FromBody] BlockedPeriod blockedPeriod)
-        {
-            var existing = await _service.GetByIdAsync(id);
-            if (existing == null) return NotFound();
-
-            existing.StartDate = blockedPeriod.StartDate;
-            existing.EndDate = blockedPeriod.EndDate;
-            existing.StartTime = blockedPeriod.StartTime;
-            existing.EndTime = blockedPeriod.EndTime;
-            existing.BlockedDays = blockedPeriod.BlockedDays;
-            existing.Reason = blockedPeriod.Reason;
-            existing.UserId = blockedPeriod.UserId;
-            existing.ProjectId = blockedPeriod.ProjectId;
-            existing.Type = blockedPeriod.Type;
-
-            var updated = await _service.UpdateAsync(id, existing);
-            if (updated == null) return NotFound();
-            return Ok(updated);
         }
 
         /// <summary>
