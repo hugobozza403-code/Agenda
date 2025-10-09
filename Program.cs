@@ -1,6 +1,7 @@
 using AgendaApi.Repositories;
 using AgendaApi.Service;
 using AgendaApi.Settings;
+using MongoDB.Bson.Serialization.Conventions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var pack = new ConventionPack
+{
+    new IgnoreExtraElementsConvention(true), // <-- IGNORA campos não mapeados ao ler
+    new IgnoreIfNullConvention(true)         // <-- NÃO escreve campos nulos ao salvar
+};
+ConventionRegistry.Register("GlobalMongoConventions", pack, _ => true);
 // bind settings
 builder.Services.Configure<MongoDbSettings>(
     builder.Configuration.GetSection("MongoDbSettings"));

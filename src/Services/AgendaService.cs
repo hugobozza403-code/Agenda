@@ -106,7 +106,7 @@ namespace AgendaApi.Service
         {
             Console.WriteLine("GetEventsSameHourTime - Início: " + (item.Id == null));
             var existingEvents = await GetEventsByUserIdAndProjectIdAsync(item.UserId, item.ProjectId);
-
+            existingEvents = existingEvents.Where(x => x.StartDate.Date == item.StartDate.Date).ToList();
             return existingEvents
                 .Where(e =>
                     e.StartDate.Hour == item.StartDate.Hour &&
