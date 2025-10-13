@@ -1,0 +1,3 @@
+# Suprime o warning de namespace IDE0130
+[*.cs]
+dotnet_diagnostic.IDE0130.severity = none

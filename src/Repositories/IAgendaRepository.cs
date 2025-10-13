@@ -1,8 +1,8 @@
-namespace AgendaApi.Repositories
+namespace AGENDA.Repositories
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using AgendaApi.Models;
+    using AGENDA.Models;
 
     public interface IAgendaRepository
     {

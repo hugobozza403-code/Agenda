@@ -1,7 +1,7 @@
-namespace AgendaApi.Repositories
+namespace AGENDA.Repositories
 {
-    using AgendaApi.Models;
-    using AgendaApi.Settings;
+    using AGENDA.Models;
+    using AGENDA.Settings;
     using MongoDB.Driver;
 
     public class AgendaRepository : IAgendaRepository
