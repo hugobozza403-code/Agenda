@@ -1,7 +1,11 @@
-using AgendaApi.Repositories;
-using AgendaApi.Service;
-using AgendaApi.Settings;
-using MongoDB.Bson.Serialization.Conventions;
+using System.Text.Json.Serialization;
+using AGENDA.Repositories;
+using AGENDA.Services;
+using AGENDA.Settings;
+using Microsoft.AspNetCore.Http.Json;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +29,13 @@ var mongoSettings = builder.Configuration.GetSection("MongoDbSettings").Get<Mong
 // registrar repositório e service
 builder.Services.AddSingleton(mongoSettings);
 builder.Services.AddSingleton<IAgendaRepository, AgendaRepository>();
+builder.Services.AddSingleton<IAdministratorRepository, AdministratorRepository>();
+builder.Services.AddSingleton<IBlockedPeriodRepository, BlockedPeriodRepository>();
+builder.Services.AddSingleton<IHolidayRepository, HolidayRepository>();
 builder.Services.AddSingleton<AgendaService>();
+builder.Services.AddSingleton<AdministratorService>();
+builder.Services.AddSingleton<BlockedPeriodService>();
+builder.Services.AddSingleton<HolidayService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -37,6 +47,9 @@ builder.Services.AddSwaggerGen(c =>
     c.IncludeXmlComments(xmlPath);
 });
 
+// Configurar JSON para ignorar valores nulos e padrões
+builder.Services.AddControllers()
+                .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault | JsonIgnoreCondition.WhenWritingNull);
 
 // Defina a pol�tica
 #if DEBUG
@@ -51,6 +64,22 @@ builder.Services.AddCors(options =>
     });
 });
 #endif
+
+
+// Para Controllers - ESTA É A FORMA CORRETA
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+
+// Para Minimal APIs (se você também usar)
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+BsonSerializer.RegisterSerializer(typeof(DayOfWeek), new EnumSerializer<DayOfWeek>(BsonType.String));
+
 
 var app = builder.Build();
 

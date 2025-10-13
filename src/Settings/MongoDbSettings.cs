@@ -1,4 +1,4 @@
-namespace AgendaApi.Settings
+namespace AGENDA.Settings
 {
     public class MongoDbSettings
     {

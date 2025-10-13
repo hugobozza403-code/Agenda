@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo> 
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,4 +18,13 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>  
 
+  <PropertyGroup>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+
+<!--   <ItemGroup>
+    <Compile Remove="AgendaApi.Tests\**\*.cs" />
+    <None Remove="AgendaApi.Tests\**\*" />
+  </ItemGroup> -->
+  
 </Project>
