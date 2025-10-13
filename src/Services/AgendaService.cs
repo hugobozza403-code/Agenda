@@ -512,7 +512,7 @@ namespace AGENDA.Services
                 throw new ArgumentException("O valor do atributo extra não pode ser nulo ou vazio.", nameof(value));
             }
 
-            return await _repository.GetByExtraAttributeAsync(key, value);
+            return await _agendaRepository.GetByExtraAttributeAsync(key, value);
         }
 
     }

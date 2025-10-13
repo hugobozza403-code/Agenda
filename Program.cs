@@ -5,6 +5,7 @@ using AGENDA.Settings;
 using Microsoft.AspNetCore.Http.Json;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
 
 var builder = WebApplication.CreateBuilder(args);
