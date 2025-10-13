@@ -59,5 +59,11 @@ namespace AGENDA.Services
         {
             return await _repository.GetByUserIdAsync(userId);
         }
+
+        // Novo método: busca períodos bloqueados pelo ProjectId
+        public async Task<List<BlockedPeriod>> GetByProjectIdAsync(long projectId)
+        {
+            return await _repository.GetByProjectIdAsync(projectId);
+        }
     }
 }

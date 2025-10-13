@@ -50,5 +50,12 @@ namespace AGENDA.Repositories
             var filter = Builders<BlockedPeriod>.Filter.Eq(h => h.UserId, userId);
             return await _collection.Find(filter).ToListAsync();
         }
+
+        // New method: get blocked periods by projectId
+        public async Task<List<BlockedPeriod>> GetByProjectIdAsync(long projectId)
+        {
+            var filter = Builders<BlockedPeriod>.Filter.Eq(h => h.ProjectId, projectId);
+            return await _collection.Find(filter).ToListAsync();
+        }
     }
 }

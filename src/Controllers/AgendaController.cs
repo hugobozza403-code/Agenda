@@ -4,6 +4,7 @@ namespace AGENDA.Controllers
     using AGENDA.Services;
     using Microsoft.AspNetCore.Http.HttpResults;
     using Microsoft.AspNetCore.Mvc;
+    using System;
 
     /// <summary>
     /// Controller responsible for managing agenda-related operations.
@@ -145,6 +146,101 @@ namespace AGENDA.Controllers
             if (existing == null) return NotFound();
             await _service.DeleteEventAsync(id);
             return NoContent();
+        }
+
+        /// <summary>
+        /// Retorna os horários disponíveis para um dia específico, considerando eventos e bloqueios.
+        /// </summary>
+        /// <param name="date">Data no formato YYYY-MM-DD.</param>
+        /// <param name="userId">ID do usuário.</param>
+        /// <param name="projectId">ID do projeto.</param>
+        /// <param name="minIntervalMinutes">Intervalo mínimo entre horários (em minutos). Default: 30.</param>
+        /// <param name="limit">Quantidade máxima de horários a retornar (Top N). Default: 3.</param>
+        /// <param name="sequential">Se verdadeiro, retorna os primeiros horários em ordem crescente; se falso, retorna horários aleatórios. Default: true.</param>
+        /// <param name="workStart">Início da janela de trabalho (HH:mm). Default: 08:00.</param>
+        /// <param name="workEnd">Fim da janela de trabalho (HH:mm). Default: 18:00.</param>
+        /// <returns>Objeto com a data e lista de horários disponíveis (HH:mm).</returns>
+        [HttpGet("available-slots")]
+        public async Task<IActionResult> GetAvailableSlots(
+            [FromQuery] string date,
+            [FromQuery] long? userId,
+            [FromQuery] long projectId,
+            [FromQuery] int minIntervalMinutes = 30,
+            [FromQuery] int limit = 3,
+            [FromQuery] bool sequential = true,
+            [FromQuery] string? workStart = null,
+            [FromQuery] string? workEnd = null)
+        {
+            if (!DateOnly.TryParse(date, out var dateOnly))
+            {
+                return BadRequest(new { message = "Parâmetro 'date' inválido. Use o formato YYYY-MM-DD." });
+            }
+
+            // ProjectId deve ser positivo. userId é opcional: nulo/<=0 significa agenda por projeto.
+            if (projectId <= 0)
+            {
+                return BadRequest(new { message = "Parâmetro 'projectId' deve ser positivo." });
+            }
+
+            if (minIntervalMinutes <= 0)
+            {
+                return BadRequest(new { message = "Parâmetro 'minIntervalMinutes' deve ser maior que zero." });
+            }
+
+            if (limit <= 0)
+            {
+                return BadRequest(new { message = "Parâmetro 'limit' deve ser maior que zero." });
+            }
+
+            TimeOnly startTime;
+            TimeOnly endTime;
+
+            if (!string.IsNullOrWhiteSpace(workStart))
+            {
+                if (!TimeOnly.TryParse(workStart, out startTime))
+                {
+                    return BadRequest(new { message = "Parâmetro 'workStart' inválido. Use o formato HH:mm." });
+                }
+            }
+            else
+            {
+                startTime = new TimeOnly(8, 0);
+            }
+
+            if (!string.IsNullOrWhiteSpace(workEnd))
+            {
+                if (!TimeOnly.TryParse(workEnd, out endTime))
+                {
+                    return BadRequest(new { message = "Parâmetro 'workEnd' inválido. Use o formato HH:mm." });
+                }
+            }
+            else
+            {
+                endTime = new TimeOnly(18, 0);
+            }
+
+            if (startTime >= endTime)
+            {
+                return BadRequest(new { message = "'workStart' deve ser menor que 'workEnd'." });
+            }
+            if (dateOnly < DateOnly.FromDateTime(DateTime.Now))
+            {
+                return BadRequest(new { message = "Data já passou da data atual" });
+            }
+            try
+            {
+                var slots = await _service.GetAvailableSlotsAsync(dateOnly, userId, projectId, minIntervalMinutes, limit, sequential, startTime, endTime);
+
+                return Ok(new
+                {
+                    date = dateOnly.ToString("yyyy-MM-dd"),
+                    availableSlots = slots.Select(t => t.ToString("HH:mm")).ToList()
+                });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { message = "Projeto não encontrado." });
+            }
         }
     }
 }

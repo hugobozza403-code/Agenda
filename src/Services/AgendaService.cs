@@ -396,5 +396,109 @@ namespace AGENDA.Services
             return Task.FromResult(lst);
         }
 
+        public async Task<List<TimeOnly>> GetAvailableSlotsAsync(
+            DateOnly date,
+            long? userId,
+            long projectId,
+            int minIntervalMinutes,
+            int limit,
+            bool sequential,
+            TimeOnly workStart,
+            TimeOnly workEnd)
+        {
+            // userId opcional (nulo ou <= 0): agenda por projeto
+            if (projectId <= 0)
+                throw new ArgumentException("O ID do projeto deve ser um valor positivo.", nameof(projectId));
+            if (minIntervalMinutes <= 0)
+                throw new ArgumentException("O intervalo mínimo deve ser maior que zero.", nameof(minIntervalMinutes));
+            if (limit <= 0)
+                throw new ArgumentException("O limite deve ser maior que zero.", nameof(limit));
+            if (workStart >= workEnd)
+                throw new ArgumentException("'workStart' deve ser menor que 'workEnd'.");
+
+            // Se for feriado, não há horários disponíveis
+            if (await _holidayService.IsHolidayAsync(date))
+            {
+                return new List<TimeOnly>();
+            }
+
+            // Carrega dados por projeto para validação de existência
+            var projectBlockedPeriods = await _blockedPeriordService.GetByProjectIdAsync(projectId) ?? new List<BlockedPeriod>();
+            var projectEvents = await GetEventsByProjectIdAsync(projectId);
+
+            // Validação soft de existência de projeto: se não há qualquer registro por projeto (eventos ou bloqueios), considerar inexistente
+            if (!projectBlockedPeriods.Any() && !projectEvents.Any())
+            {
+                throw new KeyNotFoundException("Projeto não encontrado.");
+            }
+
+            // Bloqueios para cálculo: por usuário quando informado (>0), caso contrário por projeto
+            List<BlockedPeriod> blockedPeriods = (userId.HasValue && userId.Value > 0)
+                ? await _blockedPeriordService.GetByUserIdAsync(userId.Value) ?? new List<BlockedPeriod>()
+                : projectBlockedPeriods;
+
+            // Eventos do dia para cálculo: por usuário+projeto quando userId informado, caso contrário por projeto
+            List<Evento> events = (userId.HasValue && userId.Value > 0)
+                ? await GetEventsByUserIdAndProjectIdAsync(userId.Value, projectId)
+                : projectEvents;
+
+            // Se o dia está bloqueado por intervalo de datas ou por dia da semana, retornar vazio
+            bool isDateBlocked = blockedPeriods.Any(x => x.Type == BlockType.DateRange
+                                            && x.StartDate.HasValue && x.EndDate.HasValue
+                                            && x.StartDate.Value <= date && x.EndDate.Value >= date);
+
+            bool isWeekDayBlocked = blockedPeriods.Any(x => x.Type == BlockType.WeekDays
+                                                && x.BlockedDays != null
+                                                && x.BlockedDays.Contains(date.ToDateTime(TimeOnly.MinValue).DayOfWeek));
+
+            if (isDateBlocked || isWeekDayBlocked)
+            {
+                return new List<TimeOnly>();
+            }
+
+            // Bloqueios por faixa de horário (aplicados diariamente)
+            var blockedTimeRanges = blockedPeriods
+                .Where(x => x.Type == BlockType.TimeRange && x.StartTime.HasValue && x.EndTime.HasValue)
+                .Select(x => new { Start = x.StartTime!.Value, End = x.EndTime!.Value })
+                .ToList();
+
+            var targetDate = date.ToDateTime(new TimeOnly(0, 0)).Date;
+            var dayEvents = events
+                .Where(e => e.StartDate.Date == targetDate)
+                .Select(e => new { Start = TimeOnly.FromDateTime(e.StartDate), End = TimeOnly.FromDateTime(e.EndDate) })
+                .ToList();
+
+            bool IsAvailable(TimeOnly t)
+            {
+                if (t < workStart || t >= workEnd) return false;
+                if (blockedTimeRanges.Any(r => t >= r.Start && t <= r.End)) return false;
+                if (dayEvents.Any(ev => t >= ev.Start && t < ev.End)) return false;
+                return true;
+            }
+
+            var allSlots = new List<TimeOnly>();
+            var current = workStart;
+            while (current < workEnd)
+            {
+                if (IsAvailable(current))
+                {
+                    allSlots.Add(current);
+                }
+                current = current.AddMinutes(minIntervalMinutes);
+            }
+
+            if (!allSlots.Any()) return allSlots;
+
+            if (sequential)
+            {
+                return allSlots.Take(limit).ToList();
+            }
+            else
+            {
+                var rnd = new Random();
+                return allSlots.OrderBy(_ => rnd.Next()).Take(limit).ToList();
+            }
+        }
+
     }
 }
