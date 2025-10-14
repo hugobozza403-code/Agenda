@@ -1,9 +1,9 @@
 
-using AGENDA.Models;
+using AgendaApi.Models;
+using AgendaApi.Settings;
 using MongoDB.Driver;
-using AGENDA.Settings;
 
-namespace AGENDA.Repositories
+namespace AgendaApi.Repositories
 {
     public class HolidayRepository : IHolidayRepository
     {
@@ -47,7 +47,7 @@ namespace AGENDA.Repositories
         }
 
         public async Task<bool> IsHolidayAsync(DateOnly date)
-        {            
+        {
             var filter = Builders<Holiday>.Filter.And(
                 Builders<Holiday>.Filter.Eq(h => h.Month, date.Month),
                 Builders<Holiday>.Filter.Eq(h => h.Day, date.Day)

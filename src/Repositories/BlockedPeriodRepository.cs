@@ -1,8 +1,8 @@
-using AGENDA.Models;
+using AgendaApi.Models;
+using AgendaApi.Settings;
 using MongoDB.Driver;
-using AGENDA.Settings;
 
-namespace AGENDA.Repositories
+namespace AgendaApi.Repositories
 {
     public class BlockedPeriodRepository : IBlockedPeriodRepository
     {

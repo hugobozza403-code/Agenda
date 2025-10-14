@@ -1,8 +1,6 @@
-namespace AGENDA.Repositories
+using AgendaApi.Models;
+namespace AgendaApi.Repositories
 {
-    using AGENDA.Models;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     public interface IBlockedPeriodRepository
     {

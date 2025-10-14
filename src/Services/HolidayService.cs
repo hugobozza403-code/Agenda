@@ -1,7 +1,7 @@
-using AGENDA.Models;
-using AGENDA.Repositories;
+using AgendaApi.Models;
+using AgendaApi.Repositories;
 
-namespace AGENDA.Services
+namespace AgendaApi.Services
 {
     public class HolidayService
     {

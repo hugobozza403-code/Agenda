@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using AGENDA.Models;
 
-namespace AGENDA.Models.DTOs
+namespace AgendaApi.Models.DTOs
 {
     public class TimeRangeBlockDto
     {
@@ -23,13 +22,13 @@ namespace AGENDA.Models.DTOs
         /// <summary>
         /// Start time range within the day.
         /// </summary>
-        [Required] 
+        [Required]
         public TimeOnly StartTime { get; set; }
 
         /// <summary>
         /// End time range within the day.
         /// </summary>
-        [Required] 
+        [Required]
         public TimeOnly EndTime { get; set; }
 
         /// <summary>

@@ -1,8 +1,7 @@
+using AgendaApi.Models;
+using AgendaApi.Repositories;
 
-using AGENDA.Models;
-using AGENDA.Repositories;
-
-namespace AGENDA.Services
+namespace AgendaApi.Services
 {
     public class AdministratorService
     {
@@ -36,6 +35,6 @@ namespace AGENDA.Services
         public async Task DeleteEventAsync(string id)
         {
             await _repository.DeleteAsync(id);
-        }        
+        }
     }
 }

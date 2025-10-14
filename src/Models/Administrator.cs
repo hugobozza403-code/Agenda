@@ -1,8 +1,8 @@
-namespace AGENDA.Models
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using System.ComponentModel.DataAnnotations;
+namespace AgendaApi.Models
 {
-    using System.ComponentModel.DataAnnotations;
-    using MongoDB.Bson;
-    using MongoDB.Bson.Serialization.Attributes;
 
     /// <summary>
     /// Represents an administrator in the agenda system.
@@ -47,7 +47,7 @@ namespace AGENDA.Models
         /// Gets or sets the email address of the administrator.
         /// </summary>
         [Required]
-        [EmailAddress]  
+        [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
         /// <summary>

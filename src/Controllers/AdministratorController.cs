@@ -1,7 +1,7 @@
-using AGENDA.Models;
+using AgendaApi.Models;
+using AgendaApi.Services;
 using Microsoft.AspNetCore.Mvc;
-using AGENDA.Services;
-namespace AGENDA.Controllers
+namespace AgendaApi.Controllers
 {
     /// <summary>
     /// Controller responsible for administrator operations.
@@ -29,7 +29,7 @@ namespace AGENDA.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Administrator administrator)
         {
-            try 
+            try
             {
                 var created = await _service.CreateAsync(administrator);
                 return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -69,7 +69,7 @@ namespace AGENDA.Controllers
             if (admin == null) return NotFound();
             return Ok(admin);
         }
-        
+
         /// <summary>
         /// Updates an existing administrator.
         /// </summary>
@@ -111,6 +111,6 @@ namespace AGENDA.Controllers
             {
                 return Conflict(new { message = ex.Message });
             }
-        }          
+        }
     }
 }

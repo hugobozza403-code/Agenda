@@ -1,9 +1,8 @@
-using AGENDA.Models;
-using AGENDA.Services;
+using AgendaApi.Models.DTOs;
+using AgendaApi.Services;
 using Microsoft.AspNetCore.Mvc;
-using AGENDA.Models.DTOs;
 
-namespace AGENDA.Controllers
+namespace AgendaApi.Controllers
 {
     /// <summary>
     /// Controller responsible for managing blocked periods.
@@ -102,7 +101,7 @@ namespace AGENDA.Controllers
             catch (InvalidOperationException ex)
             {
                 return Conflict(new { message = ex.Message });
-            }       
+            }
         }
 
         /// <summary>
@@ -155,7 +154,7 @@ namespace AGENDA.Controllers
             existing.UserId = dto.UserId;
             existing.ProjectId = dto.ProjectId;
             existing.BlockedDays = dto.BlockedDays;
-            
+
             try
             {
                 var updated = await _service.UpdateAsync(id, existing);
@@ -189,7 +188,7 @@ namespace AGENDA.Controllers
             existing.ProjectId = dto.ProjectId;
             existing.StartTime = dto.StartTime;
             existing.EndTime = dto.EndTime;
-            
+
             try
             {
                 var updated = await _service.UpdateAsync(id, existing);
@@ -214,12 +213,12 @@ namespace AGENDA.Controllers
         public async Task<IActionResult> Delete(string id)
         {
             var existing = await _service.GetByIdAsync(id);
-            if (existing == null) return NotFound();            
-            
+            if (existing == null) return NotFound();
+
             await _service.DeleteAsync(id);
             return NoContent();
         }
-        
+
         /// <summary>
         /// Retrieves blocked period associated with a specific user.
         /// </summary>
@@ -234,7 +233,7 @@ namespace AGENDA.Controllers
             if (items == null || items.Count == 0) return NotFound();
             Console.WriteLine("Returning items.");
             return Ok(items);
-        }   
+        }
 
     }
 }

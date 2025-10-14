@@ -1,9 +1,9 @@
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
-namespace AGENDA.Models
+namespace AgendaApi.Models
 {
     /// <summary>
     /// Represents a blocked day or time for a user.
@@ -20,7 +20,7 @@ namespace AGENDA.Models
         /// <summary>
         /// User identifier.
         /// </summary>
-        [BsonElement("user_id")]        
+        [BsonElement("user_id")]
         public long? UserId { get; set; } = 0;
 
         /// <summary>
@@ -70,10 +70,10 @@ namespace AGENDA.Models
         /// </summary>
         [Required]
         [JsonConverter(typeof(JsonStringEnumConverter))]
-        [BsonRepresentation(BsonType.String)] 
+        [BsonRepresentation(BsonType.String)]
         public BlockType Type { get; set; }
     }
-    
+
     /// <summary>
     /// Enumeration for block types.
     /// </summary>
@@ -81,10 +81,10 @@ namespace AGENDA.Models
     {
         [JsonPropertyName("timerange")]
         TimeRange,
-        
+
         [JsonPropertyName("daterange")]
         DateRange,
-        
+
         [JsonPropertyName("weekdays")]
         WeekDays
     }

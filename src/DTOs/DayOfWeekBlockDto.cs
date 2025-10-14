@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
-using AGENDA.Models;
 
-namespace AGENDA.Models.DTOs
+namespace AgendaApi.Models.DTOs
 {
     /// <summary>
     /// DTO for blocking specific days of week for a user/project.
@@ -28,7 +26,7 @@ namespace AGENDA.Models.DTOs
         /// List of blocked weekdays (e.g., Monday, Tuesday).
         /// </summary>
         [Required]
-        [MinLength(1, ErrorMessage = "Pelo menos um dia da semana deve ser selecionado")]        
+        [MinLength(1, ErrorMessage = "Pelo menos um dia da semana deve ser selecionado")]
         public List<DayOfWeek> BlockedDays { get; set; } = new();
 
         /// <summary>

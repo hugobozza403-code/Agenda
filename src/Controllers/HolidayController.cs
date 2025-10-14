@@ -1,8 +1,8 @@
-using AGENDA.Models;
-using AGENDA.Services;
+using AgendaApi.Models;
+using AgendaApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AGENDA.Controllers
+namespace AgendaApi.Controllers
 {
     /// <summary>
     /// Controller responsible for managing holidays.

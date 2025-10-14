@@ -1,8 +1,8 @@
-namespace AGENDA.Models
+namespace AgendaApi.Models
 {
-    using System.ComponentModel.DataAnnotations;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
+    using System.ComponentModel.DataAnnotations;
 
     /// <summary>
     /// Represents an event in the agenda system.
@@ -27,7 +27,7 @@ namespace AGENDA.Models
         /// <summary>
         /// Gets or sets the description of the event.
         /// </summary>
-        [BsonElement("event_description")]        
+        [BsonElement("event_description")]
         public string Description { get; set; } = null!;
 
         /// <summary>

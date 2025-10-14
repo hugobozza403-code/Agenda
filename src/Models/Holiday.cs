@@ -1,9 +1,9 @@
-namespace AGENDA.Models
+namespace AgendaApi.Models
 {
-    using System.ComponentModel.DataAnnotations;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
-    
+    using System.ComponentModel.DataAnnotations;
+
     /// <summary>
     /// Represents a holiday with an identifier, date, and name.
     /// </summary>

@@ -1,6 +1,6 @@
-using AGENDA.Models;
+using AgendaApi.Models;
 
-namespace AGENDA.Repositories
+namespace AgendaApi.Repositories
 {
     public interface IHolidayRepository
     {

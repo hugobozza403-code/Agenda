@@ -1,7 +1,7 @@
-namespace AGENDA.Services
+namespace AgendaApi.Services
 {
-    using AGENDA.Models;
-    using AGENDA.Repositories;
+    using AgendaApi.Models;
+    using AgendaApi.Repositories;
 
     /// <summary>
     /// Service for managing agenda events.
@@ -161,7 +161,7 @@ namespace AGENDA.Services
 
             Console.WriteLine($"startDate < dataLimiteInferior: {startDate < dataLimiteInferior}");
             Console.WriteLine($"startDate > dataLimiteSuperior: {startDate > dataLimiteSuperior}");
-            
+
             return startDate < dataLimiteInferior || startDate > dataLimiteSuperior;
         }
 
@@ -332,7 +332,7 @@ namespace AGENDA.Services
         {
             var count = 0;
             var errors = new List<string>();
-            
+
             var lst = await _blockedPeriordService.GetByUserIdAsync(newEvent.UserId);
             if (lst == null || lst.Count == 0)
             {

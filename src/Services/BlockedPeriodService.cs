@@ -1,8 +1,8 @@
-using AGENDA.Models;
-using AGENDA.Repositories;
-using AGENDA.Models.DTOs;
+using AgendaApi.Models;
+using AgendaApi.Models.DTOs;
+using AgendaApi.Repositories;
 
-namespace AGENDA.Services
+namespace AgendaApi.Services
 {
     public class BlockedPeriodService
     {
@@ -15,7 +15,7 @@ namespace AGENDA.Services
         }
 
         public Task<BlockedPeriod> CreateAsync(TimeRangeBlockDto dto)
-        {            
+        {
             if (dto.StartTime >= dto.EndTime)
             {
                 Console.WriteLine("StartTime: " + dto.StartTime + " - EndTime: " + dto.EndTime);

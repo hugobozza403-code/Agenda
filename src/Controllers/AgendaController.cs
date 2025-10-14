@@ -1,8 +1,7 @@
-namespace AGENDA.Controllers
+namespace AgendaApi.Controllers
 {
-    using AGENDA.Models;
-    using AGENDA.Services;
-    using Microsoft.AspNetCore.Http.HttpResults;
+    using AgendaApi.Models;
+    using AgendaApi.Services;
     using Microsoft.AspNetCore.Mvc;
     using System;
 
@@ -82,7 +81,7 @@ namespace AGENDA.Controllers
             try
             {
                 var items = await _service.GetEventsByExtraAttributeAsync(key, value);
-                if (items == null || items.Count == 0) 
+                if (items == null || items.Count == 0)
                 {
                     return NotFound(new { message = $"Nenhum evento encontrado com {key}={value}" });
                 }
@@ -92,7 +91,7 @@ namespace AGENDA.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
-        }        
+        }
 
         /// <summary>
         /// Creates a new event.
@@ -154,7 +153,7 @@ namespace AGENDA.Controllers
             }
 
             Console.WriteLine("Returning updated event.");
-            
+
             return Ok(dto);
         }
 

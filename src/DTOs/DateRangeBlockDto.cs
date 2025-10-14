@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using AGENDA.Models;
 
-namespace AGENDA.Models.DTOs
+namespace AgendaApi.Models.DTOs
 {
     /// <summary>
     /// DTO for blocking a date range for a user/project.

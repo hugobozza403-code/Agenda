@@ -1,12 +1,11 @@
-using System.Text.Json.Serialization;
-using AGENDA.Repositories;
-using AGENDA.Services;
-using AGENDA.Settings;
-using Microsoft.AspNetCore.Http.Json;
+using AgendaApi.Repositories;
+using AgendaApi.Services;
+using AgendaApi.Settings;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Bson.Serialization.Serializers;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
