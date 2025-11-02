@@ -11,12 +11,14 @@ namespace AgendaApi.Services
         private readonly IAgendaRepository _agendaRepository;
         private readonly HolidayService _holidayService;
         private readonly BlockedPeriodService _blockedPeriordService;
+        private readonly ProjectConfigurationService _projectConfigurationService;
 
-        public AgendaService(IAgendaRepository repository, HolidayService holidayService, BlockedPeriodService blockePeriodService)
+        public AgendaService(IAgendaRepository repository, HolidayService holidayService, BlockedPeriodService blockePeriodService, ProjectConfigurationService projectConfigurationService)
         {
             _agendaRepository = repository;
             _holidayService = holidayService;
             _blockedPeriordService = blockePeriodService;
+            _projectConfigurationService = projectConfigurationService;
         }
 
         /// <summary>
@@ -76,30 +78,11 @@ namespace AgendaApi.Services
                     $"de 30 dias a partir de hoje. Data: {item.StartDate:dd/MM/yyyy}.");
             }
 
-            // Verifica se já existe um evento para o mesmo usuário, projeto e data/hora
-            var existingEvents = await this.GetEventsSameHourTime(item);
+            // Obter configuração do projeto
+            var projectConfig = await _projectConfigurationService.GetOrCreateDefaultConfigurationAsync(item.ProjectId);
 
-            if (existingEvents != null && existingEvents.Any())
-            {
-                var existingEvent = existingEvents.First();
-                errors.Add($"Já existe um evento para este usuário e projeto na mesma DATA e HORA do novo evento. " +
-                    $"ID={existingEvent.Id}, Title={existingEvent.Title ?? "Desconhecido"}, " +
-                    $"StartDate={existingEvent.StartDate:dd/MM/yyyy HH:mm}."
-                );
-            }
-
-            // Verifica se há eventos que se sobrepõem ao novo evento
-            var listEvents = await this.GetEventsOverEvent(item);
-
-            if (listEvents != null && listEvents.Any())
-            {
-                var existingEvent = listEvents.First();
-                errors.Add($"Já existe um evento para este usuário e projeto que CONFLITA com o horário informado. " +
-                    $"ID={existingEvent.Id}, Title={existingEvent.Title ?? "Desconhecido"}, " +
-                    $"StartDate={existingEvent.StartDate:dd/MM/yyyy HH:mm}, " +
-                    $"EndDate={existingEvent.EndDate:dd/MM/yyyy HH:mm}."
-                );
-            }
+            // Validação baseada na configuração do projeto
+            await ValidateEventBasedOnProjectConfiguration(item, projectConfig, errors);
 
             // Verifica se o evento conflita com algum período bloqueado
             var count = 0;
@@ -513,6 +496,89 @@ namespace AgendaApi.Services
             }
 
             return await _agendaRepository.GetByExtraAttributeAsync(key, value);
+        }
+
+        /// <summary>
+        /// Validates an event based on the project configuration settings.
+        /// </summary>
+        private async Task ValidateEventBasedOnProjectConfiguration(Evento item, ProjectConfiguration projectConfig, List<string> errors)
+        {
+            // Se o projeto permite sobreposição de eventos, pular validações de conflito
+            if (projectConfig.AllowOverlappingEvents)
+            {
+                return;
+            }
+
+            // Verificar limite de eventos simultâneos
+            if (projectConfig.MaxSimultaneousEvents > 0)
+            {
+                var simultaneousEvents = await GetSimultaneousEventsCount(item);
+                
+                if (simultaneousEvents >= projectConfig.MaxSimultaneousEvents)
+                {
+                    errors.Add($"O limite máximo de {projectConfig.MaxSimultaneousEvents} evento(s) simultâneo(s) " +
+                        $"para este projeto já foi atingido no horário {item.StartDate:dd/MM/yyyy HH:mm}. " +
+                        $"Eventos existentes: {simultaneousEvents}.");
+                }
+            }
+            else
+            {
+                // MaxSimultaneousEvents = 0 significa ilimitado, então não há validação
+                return;
+            }
+
+            // Se MaxSimultaneousEvents = 1, aplicar validações tradicionais
+            if (projectConfig.MaxSimultaneousEvents == 1)
+            {
+                // Verifica se já existe um evento para o mesmo usuário, projeto e data/hora
+                var existingEvents = await this.GetEventsSameHourTime(item);
+
+                if (existingEvents != null && existingEvents.Any())
+                {
+                    var existingEvent = existingEvents.First();
+                    errors.Add($"Já existe um evento para este usuário e projeto na mesma DATA e HORA do novo evento. " +
+                        $"ID={existingEvent.Id}, Title={existingEvent.Title ?? "Desconhecido"}, " +
+                        $"StartDate={existingEvent.StartDate:dd/MM/yyyy HH:mm}."
+                    );
+                }
+
+                // Verifica se há eventos que se sobrepõem ao novo evento
+                var listEvents = await this.GetEventsOverEvent(item);
+
+                if (listEvents != null && listEvents.Any())
+                {
+                    var existingEvent = listEvents.First();
+                    errors.Add($"Já existe um evento para este usuário e projeto que CONFLITA com o horário informado. " +
+                        $"ID={existingEvent.Id}, Title={existingEvent.Title ?? "Desconhecido"}, " +
+                        $"StartDate={existingEvent.StartDate:dd/MM/yyyy HH:mm}, " +
+                        $"EndDate={existingEvent.EndDate:dd/MM/yyyy HH:mm}."
+                    );
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the count of simultaneous events for the same project and time slot.
+        /// </summary>
+        private async Task<int> GetSimultaneousEventsCount(Evento newEvent)
+        {
+            // Buscar eventos do mesmo projeto que ocorrem no mesmo horário exato
+            var projectEvents = await GetEventsByProjectIdAsync(newEvent.ProjectId);
+            
+            // Filtrar eventos que excluem o próprio evento (em caso de atualização)
+            if (newEvent.Id != null)
+            {
+                projectEvents = projectEvents.Where(e => e.Id != newEvent.Id).ToList();
+            }
+
+            // Contar eventos que começam no mesmo horário
+            var simultaneousCount = projectEvents.Count(e => 
+                e.StartDate.Date == newEvent.StartDate.Date &&
+                e.StartDate.Hour == newEvent.StartDate.Hour &&
+                e.StartDate.Minute == newEvent.StartDate.Minute
+            );
+
+            return simultaneousCount;
         }
 
     }
