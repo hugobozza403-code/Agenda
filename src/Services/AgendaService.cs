@@ -12,13 +12,15 @@ namespace AgendaApi.Services
         private readonly HolidayService _holidayService;
         private readonly BlockedPeriodService _blockedPeriordService;
         private readonly ProjectConfigurationService _projectConfigurationService;
+        private readonly ExternalNotificationService _notificationService;
 
-        public AgendaService(IAgendaRepository repository, HolidayService holidayService, BlockedPeriodService blockePeriodService, ProjectConfigurationService projectConfigurationService)
+        public AgendaService(IAgendaRepository repository, HolidayService holidayService, BlockedPeriodService blockePeriodService, ProjectConfigurationService projectConfigurationService, ExternalNotificationService notificationService)
         {
             _agendaRepository = repository;
             _holidayService = holidayService;
             _blockedPeriordService = blockePeriodService;
             _projectConfigurationService = projectConfigurationService;
+            _notificationService = notificationService;
         }
 
         /// <summary>
@@ -53,7 +55,11 @@ namespace AgendaApi.Services
 
             await this.ValidateEvent(item);
 
-            return await _agendaRepository.CreateAsync(item);
+            var created = await _agendaRepository.CreateAsync(item);
+
+            _ = _notificationService.NotifyNewEventAsync(item);
+
+            return created;
         }
 
         /// <summary>

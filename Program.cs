@@ -25,19 +25,33 @@ builder.Services.Configure<MongoDbSettings>(
     builder.Configuration.GetSection("MongoDbSettings"));
 
 var mongoSettings = builder.Configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>()!;
+builder.Services.Configure<MessagingGatewaySettings>(
+    builder.Configuration.GetSection("MessagingGatewaySettings"));
+var messagingSettings = builder.Configuration.GetSection("MessagingGatewaySettings").Get<MessagingGatewaySettings>() ?? new MessagingGatewaySettings();
 
 // registrar repositório e service
 builder.Services.AddSingleton(mongoSettings);
+builder.Services.AddSingleton(messagingSettings);
 builder.Services.AddSingleton<IAgendaRepository, AgendaRepository>();
 builder.Services.AddSingleton<IAdministratorRepository, AdministratorRepository>();
 builder.Services.AddSingleton<IBlockedPeriodRepository, BlockedPeriodRepository>();
 builder.Services.AddSingleton<IHolidayRepository, HolidayRepository>();
 builder.Services.AddSingleton<IProjectConfigurationRepository, ProjectConfigurationRepository>();
+builder.Services.AddSingleton<INotificationRoutingRepository, NotificationRoutingRepository>();
 builder.Services.AddSingleton<AgendaService>();
 builder.Services.AddSingleton<AdministratorService>();
 builder.Services.AddSingleton<BlockedPeriodService>();
 builder.Services.AddSingleton<HolidayService>();
 builder.Services.AddSingleton<ProjectConfigurationService>();
+builder.Services.AddSingleton<NotificationRoutingService>();
+builder.Services.AddHttpClient<MessagingGatewayClient>(client =>
+{
+    if (!string.IsNullOrWhiteSpace(messagingSettings.BaseUrl))
+    {
+        client.BaseAddress = new Uri(messagingSettings.BaseUrl);
+    }
+});
+builder.Services.AddSingleton<ExternalNotificationService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
