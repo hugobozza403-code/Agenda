@@ -1,3 +1,4 @@
+using AgendaApi.DTOs;
 using AgendaApi.Models;
 using AgendaApi.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -27,10 +28,17 @@ namespace AgendaApi.Controllers
         /// <param name="administrator">Administrator data.</param>
         /// <returns>Created administrator.</returns>        
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Administrator administrator)
+        public async Task<IActionResult> Create([FromBody] AdministratorUpsertRequest request)
         {
+            var validationErrors = request.Validate();
+            if (validationErrors.Count > 0)
+            {
+                return BadRequest(new { message = "Dados inválidos para salvar membro.", errors = validationErrors });
+            }
+
             try
             {
+                var administrator = request.ToAdministrator();
                 var created = await _service.CreateAsync(administrator);
                 return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
             }
@@ -77,26 +85,26 @@ namespace AgendaApi.Controllers
         /// <param name="dto">The administrator data transfer object containing updated details.</param>
         /// <returns>The updated administrator.</returns>
         [HttpPut("{id:length(24)}")]
-        public async Task<IActionResult> Update(string id, [FromBody] Administrator dto)
+        public async Task<IActionResult> Update(string id, [FromBody] AdministratorUpsertRequest request)
         {
-            if (id != dto.Id)
+            if (!string.IsNullOrWhiteSpace(request.Id) && id != request.Id)
             {
                 return BadRequest(new { message = "ID in the URL does not match ID in the body." });
+            }
+
+            var validationErrors = request.Validate();
+            if (validationErrors.Count > 0)
+            {
+                return BadRequest(new { message = "Dados inválidos para salvar membro.", errors = validationErrors });
             }
 
             var existing = await _service.GetByIdAsync(id);
             if (existing == null) return NotFound();
 
-            existing.ProjectId = dto.ProjectId;
-            existing.UserId = dto.UserId;
-            existing.Name = dto.Name;
-            existing.LastName = dto.LastName;
-            existing.Email = dto.Email;
-            existing.Telephone = dto.Telephone;
-
             try
             {
-                var updatedAdmin = await _service.UpdateAsync(id, existing);
+                var administrator = request.ToAdministrator(existing);
+                var updatedAdmin = await _service.UpdateAsync(id, administrator);
                 if (updatedAdmin == null)
                 {
                     return NotFound();
