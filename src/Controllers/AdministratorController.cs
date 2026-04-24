@@ -25,7 +25,7 @@ namespace AgendaApi.Controllers
         /// <summary>
         /// Registers a new administrator for a project.
         /// </summary>
-        /// <param name="administrator">Administrator data.</param>
+        /// <param name="request">Administrator data.</param>
         /// <returns>Created administrator.</returns>        
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AdministratorUpsertRequest request)
@@ -82,7 +82,7 @@ namespace AgendaApi.Controllers
         /// Updates an existing administrator.
         /// </summary>
         /// <param name="id">The unique identifier of the administrator to update.</param>
-        /// <param name="dto">The administrator data transfer object containing updated details.</param>
+        /// <param name="request">The administrator data transfer object containing updated details.</param>
         /// <returns>The updated administrator.</returns>
         [HttpPut("{id:length(24)}")]
         public async Task<IActionResult> Update(string id, [FromBody] AdministratorUpsertRequest request)
